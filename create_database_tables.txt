@@ -1,0 +1,46 @@
+CREATE DATABASE IF NOT EXISTS student_management
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_general_ci;
+
+USE student_management;
+
+CREATE TABLE students (
+  student_id INT AUTO_INCREMENT PRIMARY KEY,
+  first_name VARCHAR(50) NOT NULL,
+  last_name  VARCHAR(50) NOT NULL,
+  email      VARCHAR(100) NOT NULL UNIQUE,
+  date_of_birth DATE NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE courses (
+  course_id INT AUTO_INCREMENT PRIMARY KEY,
+  course_code VARCHAR(20) NOT NULL UNIQUE,
+  title       VARCHAR(100) NOT NULL,
+  ects        TINYINT UNSIGNED NOT NULL,
+  semester    TINYINT UNSIGNED NOT NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE enrollments (
+  enrollment_id INT AUTO_INCREMENT PRIMARY KEY,
+  student_id INT NOT NULL,
+  course_id  INT NOT NULL,
+  enrolled_on DATE NOT NULL DEFAULT (CURRENT_DATE),
+  grade DECIMAL(4,2) NULL,
+
+  CONSTRAINT fk_enrollments_student
+    FOREIGN KEY (student_id)
+    REFERENCES students(student_id)
+    ON UPDATE CASCADE
+    ON DELETE CASCADE,
+
+  CONSTRAINT fk_enrollments_course
+    FOREIGN KEY (course_id)
+    REFERENCES courses(course_id)
+    ON UPDATE CASCADE
+    ON DELETE RESTRICT,
+
+  -- same student cannot enrol twice in same course
+  CONSTRAINT uq_student_course UNIQUE (student_id, course_id)
+) ENGINE=InnoDB;
+
